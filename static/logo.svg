@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+
+  <g transform="translate(32,32)" stroke-width="4" stroke-linecap="round" fill="none">
+
+    <circle r="14" stroke="#f59e0b"/>
+
+    <line x1="0" y1="-22" x2="0" y2="-30" stroke="#ec4899"/>
+    <line x1="0" y1="22" x2="0" y2="30" stroke="#facc15"/>
+    <line x1="-22" y1="0" x2="-30" y2="0" stroke="#f59e0b"/>
+    <line x1="22" y1="0" x2="30" y2="0" stroke="#ec4899"/>
+
+    <line x1="-16" y1="-16" x2="-23" y2="-23" stroke="#f97316"/>
+    <line x1="16" y1="-16" x2="23" y2="-23" stroke="#d946ef"/>
+    <line x1="-16" y1="16" x2="-23" y2="23" stroke="#facc15"/>
+    <line x1="16" y1="16" x2="23" y2="23" stroke="#22c55e"/>
+
+  </g>
+
+</svg>

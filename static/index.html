@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HumaAIzed Weather</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #d6dadd;
+      --surface: #1a2332;
+      --surface2: #243044;
+      --text: #e7e9ea;
+      --text-muted: #8b98a5;
+      --accent: #1d9bf0;
+      --accent-dim: #1a8cd8;
+      --rain: #71c9f8;
+      --sun: #ffad1f;
+      --fog: #8b98a5;
+      --drizzle: #6eb5e8;
+      --error: #f4212e;
+      --radius: 12px;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+  
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+  
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: linear-gradient(180deg, #d6dadd, #cfd6da);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+  
+    /* PAGE */
+  
+    .page {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+      min-height: 100vh;
+  
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+  
+    /* CARD */
+  
+    .current-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.75rem;
+  
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+  
+    .current-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.45);
+    }
+  
+    /* LOGO */
+  
+    .card-logo-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--surface2);
+    }
+  
+    .card-logo-row img {
+      width: 40px;
+      height: 40px;
+    }
+  
+    .logo-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+  
+    /* WEATHER */
+  
+    .location {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+  
+    .date {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+  
+    .weather-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+  
+    .weather-emoji {
+      font-size: 3rem;
+    }
+  
+    .weather-label {
+      font-size: 1.5rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+  
+    /* STATS */
+  
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+  
+    .stat {
+      background: var(--surface2);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+  
+    .stat .key {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-bottom: 0.2rem;
+    }
+  
+    .stat .val {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+    }
+  
+    /* ADD INSIGHT */
+  
+    .add-insight-row {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--surface2);
+  
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+  
+    .add-insight-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+  
+      background: var(--accent);
+      color: #fff;
+  
+      border: none;
+      border-radius: 999px;
+  
+      font-size: 0.9rem;
+      font-weight: 600;
+  
+      cursor: pointer;
+      transition: background 0.2s;
+  
+      box-shadow: 0 2px 12px rgba(29, 155, 240, 0.35);
+    }
+  
+    .add-insight-btn:hover {
+      background: var(--accent-dim);
+    }
+  
+    /* MODAL BACKDROP */
+  
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+  
+      display: none;
+      align-items: center;
+      justify-content: center;
+  
+      padding: 3rem 1.5rem;
+      z-index: 200;
+    }
+  
+    .modal-backdrop.visible {
+      display: flex;
+    }
+  
+    /* MODAL */
+  
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+  
+      width: 100%;
+      max-width: 420px;
+  
+      padding: 1.5rem;
+  
+      transform: scale(0.92);
+      opacity: 0;
+      transition: all 0.25s ease;
+    }
+  
+    .modal-backdrop.visible .modal {
+      transform: scale(1);
+      opacity: 1;
+    }
+  
+    .modal h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+  
+    .modal .close {
+      float: right;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+  
+    .modal input,
+    .modal textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+  
+      background: var(--surface2);
+      border: none;
+      border-radius: 8px;
+  
+      margin-bottom: 1rem;
+      color: var(--text);
+      font-family: inherit;
+    }
+  
+    .modal textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+  
+    .modal input:focus,
+    .modal textarea:focus {
+      outline: none;
+      border: 1px solid var(--accent);
+    }
+  
+    .modal .btn {
+      width: 100%;
+      padding: 0.75rem 1rem;
+  
+      font-size: 1rem;
+      font-weight: 600;
+  
+      color: #fff;
+      background: var(--accent);
+  
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  
+    .modal .btn:hover {
+      background: var(--accent-dim);
+    }
+  
+    /* SUCCESS */
+  
+    .modal-success {
+      text-align: center;
+      padding: 1.5rem 0 1rem;
+    }
+  
+    .tick {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 1rem;
+  
+      background: rgba(0, 186, 124, 0.2);
+      color: #00ba7c;
+  
+      border-radius: 50%;
+  
+      display: flex;
+      align-items: center;
+      justify-content: center;
+  
+      font-size: 1.75rem;
+    }
+  
+    /* LOGO COLORS */
+  
+    .huma {
+      color: #3b82f6;
+    }
+  
+    .ai {
+      color: #9333ea;
+      font-weight: 700;
+    }
+  
+    .zed {
+      color: #22c55e;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <!-- <h1>HumanAIzed Weather</h1>
+      <p class="subtitle">Current conditions · Seattle</p> -->
+    </header>
+
+    <div class="current-card" id="currentCard">
+      <div class="card-logo-row">
+        <img src="/static/logo.svg" alt="" width="40" height="40">
+        <span class="logo-text">
+          <span class="huma">Huma</span><span class="ai">AI</span><span class="zed">zed</span> Weather
+        </span>
+      </div>
+      <div class="location">Seattle, WA</div>
+      <div class="date" id="currentDate">—</div>
+      <div class="weather-row">
+        <span class="weather-emoji" id="currentEmoji">—</span>
+        <span class="weather-label" id="currentWeather">Loading…</span>
+      </div>
+      <div class="stats" id="currentStats"></div>
+      <div class="add-insight-row">
+        <span class="label">Share your weather insight</span>
+        <button type="button" class="add-insight-btn" id="addInsightBtn" title="Add your weather insight">
+          <span class="icon">+</span>
+          <span>Add insight</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Modal: form or success (tick + message + close) -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <button type="button" class="close" id="modalClose" aria-label="Close">&times;</button>
+
+      <div id="modalFormView">
+        <h2>Share your weather insight</h2>
+        <label for="userName">Your name</label>
+        <input type="text" id="userName" placeholder="e.g. Alex" maxlength="100" autocomplete="name" />
+        <label for="thoughtInput">Your thoughts about the weather</label>
+        <textarea id="thoughtInput" placeholder="e.g. Cloudy and cool, might rain later..."></textarea>
+        <button type="button" class="btn" id="submitThought">Submit</button>
+        <div class="message error" id="modalError"></div>
+      </div>
+
+      <div id="modalSuccessView" class="modal-success" style="display: none;">
+        <div class="tick" aria-hidden="true">✓</div>
+        <div class="message" id="successMessage">Your insight was saved successfully.</div>
+        <div class="sub" id="successSub">Thank you for sharing.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin;
+    const weatherEmoji = { rain: '🌧️', sun: '☀️', fog: '🌫️', drizzle: '🌦️' };
+    const DEVICE_ID_KEY = 'weather_ai_device_id';
+
+    function getOrCreateDeviceId() {
+      let id = localStorage.getItem(DEVICE_ID_KEY);
+      if (!id) {
+        id = typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem(DEVICE_ID_KEY, id);
+      }
+      return id;
+    }
+
+    const currentCard = document.getElementById('currentCard');
+    const currentDate = document.getElementById('currentDate');
+    const currentEmoji = document.getElementById('currentEmoji');
+    const currentWeather = document.getElementById('currentWeather');
+    const currentStats = document.getElementById('currentStats');
+    const addInsightBtn = document.getElementById('addInsightBtn');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalClose = document.getElementById('modalClose');
+    const modalFormView = document.getElementById('modalFormView');
+    const modalSuccessView = document.getElementById('modalSuccessView');
+    const userName = document.getElementById('userName');
+    const thoughtInput = document.getElementById('thoughtInput');
+    const submitThought = document.getElementById('submitThought');
+    const modalError = document.getElementById('modalError');
+    const successMessage = document.getElementById('successMessage');
+    const successSub = document.getElementById('successSub');
+
+    function setModalError(msg) {
+      modalError.textContent = msg || '';
+      modalError.classList.toggle('visible', !!msg);
+    }
+
+    function openModal() {
+      modalBackdrop.classList.add('visible');
+      modalFormView.style.display = 'block';
+      modalSuccessView.style.display = 'none';
+      setModalError('');
+      thoughtInput.value = '';
+      userName.focus();
+    }
+
+    function showSuccess(weatherLabel) {
+      modalFormView.style.display = 'none';
+      successMessage.textContent = weatherLabel
+        ? 'Your insight was saved.'
+        : 'Your insight was saved successfully.';
+      successSub.textContent = 'Thank you for sharing.';
+      modalSuccessView.style.display = 'block';
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove('visible');
+    }
+
+    function renderCurrentWeather(data) {
+      currentCard.classList.remove('loading');
+      const w = (data.weather || '').toLowerCase();
+      currentDate.textContent = data.date || '—';
+      currentEmoji.textContent = weatherEmoji[w] || '☀️';
+      currentWeather.textContent = (data.weather || '—').charAt(0).toUpperCase() + (data.weather || '').slice(1);
+      currentStats.innerHTML = [
+        ['Precipitation', (data.precipitation != null ? data.precipitation + ' mm' : '—')],
+        ['Temp max', (data.temp_max != null ? data.temp_max + ' °C' : '—')],
+        ['Temp min', (data.temp_min != null ? data.temp_min + ' °C' : '—')],
+        ['Wind', (data.wind != null ? data.wind : '—')],
+      ].map(([k, v]) => `<div class="stat"><div class="key">${k}</div><div class="val">${v}</div></div>`).join('');
+    }
+
+    async function loadCurrentWeather() {
+      currentCard.classList.add('loading');
+      currentWeather.textContent = 'Loading…';
+      currentStats.innerHTML = '';
+      try {
+        const res = await fetch(API_BASE + '/api/weather/current');
+        const data = await res.json();
+        if (res.ok) renderCurrentWeather(data);
+        else currentWeather.textContent = 'Unable to load';
+      } catch {
+        currentWeather.textContent = 'Unable to load';
+      }
+    }
+
+    async function submitThoughtHandler() {
+      const name = userName.value.trim();
+      const text = thoughtInput.value.trim();
+      if (!text) {
+        setModalError('Please enter your weather thoughts.');
+        return;
+      }
+      if (!name) {
+        setModalError('Please enter your name.');
+        return;
+      }
+      const deviceId = getOrCreateDeviceId();
+      submitThought.disabled = true;
+      setModalError('');
+      try {
+        const res = await fetch(API_BASE + '/api/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            input: text,
+            user_name: name,
+            device_id: deviceId,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setModalError(data.error || 'Request failed');
+          return;
+        }
+        const weatherLabel = (data.weather || '').charAt(0).toUpperCase() + (data.weather || '').slice(1);
+        showSuccess(weatherLabel);
+        document.querySelector('.add-insight-row').style.display = 'none';
+      } catch (e) {
+        setModalError(e.message || 'Network error');
+      } finally {
+        submitThought.disabled = false;
+      }
+    }
+
+    addInsightBtn.addEventListener('click', openModal);
+    modalClose.addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', function (e) {
+      if (e.target === modalBackdrop) closeModal();
+    });
+    submitThought.addEventListener('click', submitThoughtHandler);
+
+    loadCurrentWeather();
+  </script>
+</body>
+</html>
